@@ -579,12 +579,13 @@
     function buildResearchPanel(cluster) {
         if (!cluster) return '';
         const findings = (cluster.key_findings || []).slice(0, 5);
+        const summary = cluster.summary.length > 200 ? cluster.summary.slice(0, 200) + '...' : cluster.summary;
         return `<div class="research-panel">
             <h5>
                 &#128270; מחקר מעמיק: ${cluster.name_he}
                 <span class="risk-badge ${riskBadgeClass(cluster.risk_score)}">סיכון: ${cluster.risk_level}</span>
             </h5>
-            <div style="font-size:0.85em;color:#555;margin-bottom:8px">${cluster.summary}</div>
+            <div style="font-size:0.85em;color:#555;margin-bottom:8px">${summary}</div>
             ${findings.length > 0 ? `
                 <ul class="finding-list">
                     ${findings.map(f => `<li>${f}</li>`).join('')}

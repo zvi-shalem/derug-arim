@@ -196,7 +196,9 @@ const RESEARCH = {
     "927": "child_protection",
     "5974": "child_protection",
     "4664": "feminist",
-    "1795": "foreign_coexistence"
+    "1795": "foreign_coexistence",
+    "31655": "gender_sexuality",
+    "10661": "political_activist"
   },
   "program_name_patterns": {
     "לגעת בזה": "dror_israel",
@@ -225,6 +227,7 @@ const RESEARCH = {
     "חינוך למיניות בריאה ומודעות מגדרית": "gender_sexuality",
     "ביחד בהסכמה": "gender_sexuality",
     "תודעה- חינוך למיניות": "gender_sexuality",
+    "המצפן": "political_activist",
     "אל הנפש": "foreign_coexistence"
   }
 };
