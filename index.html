@@ -90,6 +90,14 @@
         .r3 { background: #ffcc00; color: #000; }
         .r2 { background: #88aa44; color: #fff; }
         .prog-meta { color: #777; font-size: 0.8em; margin-top: 4px; }
+        .research-badge {
+            display: inline-block; background: #2a5a8a; color: #fff; padding: 1px 6px;
+            border-radius: 3px; font-size: 0.7em; vertical-align: middle; margin-right: 4px;
+        }
+        .research-comment {
+            background: #f0f5fa; border-right: 3px solid #2a5a8a; padding: 8px 12px;
+            margin-bottom: 8px; border-radius: 0 4px 4px 0;
+        }
         .prog-detail {
             display: none; margin-top: 10px; padding-top: 10px;
             border-top: 1px solid #e0e0e0; font-size: 0.85em; color: #444; line-height: 1.6;
@@ -175,7 +183,7 @@
         מקורות: ניתוח פרוטוקולים עירוניים (15 ערים) + ניתוח תוכניות גפ"ן (6,064 תוכניות, 20 ערים)
     </footer>
 
-    <script src="data.js?v=2"></script>
+    <script src="data.js?v=3"></script>
     <script>
     // City name -> protocol key mapping
     const CITY_KEY_MAP = {
@@ -229,24 +237,33 @@
     function buildProgramCard(prog) {
         const info = DATA.program_info[prog.id] || {};
         const summary = info.summary || '';
-        const detailHTML = summary ?
-            `<div class="prog-detail" id="prog-${prog.id}">
-                <strong>ארגון:</strong> ${info.org || prog.institution || '—'}<br>
-                <strong>תחום:</strong> ${info.field || '—'}<br>
-                <strong>בתי ספר:</strong> ${info.schools || '—'} &nbsp;|&nbsp; <strong>ערים:</strong> ${info.num_cities || '—'}<br>
-                <strong>תקציר:</strong> ${summary}<br>
-                <strong>מקור דירוג:</strong> ${prog.source || '—'}
-            </div>` : '';
+        const rDesc = info.research_desc || prog.research_desc || '';
+        const rNotes = info.research_notes || prog.research_notes || '';
+        const rScore = info.research_score || prog.research_score || 0;
+
+        let detailParts = [];
+        if (rDesc) detailParts.push(`<div class="research-comment"><strong>תיאור מחקרי:</strong> ${rDesc}</div>`);
+        if (rNotes) detailParts.push(`<div class="research-comment"><strong>הערות סוכנים:</strong> ${rNotes}</div>`);
+        if (summary) detailParts.push(`<div><strong>תקציר תוכנית:</strong> ${summary}</div>`);
+        detailParts.push(`<div><strong>ארגון:</strong> ${info.org || prog.institution || '—'}</div>`);
+        if (info.field) detailParts.push(`<div><strong>תחום:</strong> ${info.field}</div>`);
+        if (info.schools) detailParts.push(`<div><strong>בתי ספר:</strong> ${info.schools} &nbsp;|&nbsp; <strong>ערים:</strong> ${info.num_cities || '—'}</div>`);
+        detailParts.push(`<div><strong>מקור דירוג:</strong> ${prog.source || '—'}</div>`);
+
+        const hasResearch = rDesc || rNotes;
+        const researchBadge = hasResearch ? '<span class="research-badge">מחקר</span>' : '';
 
         return `<div class="program-card" onclick="toggleProg('${prog.id}')">
             <div class="prog-header">
-                <span class="prog-name">${prog.name}</span>
+                <span class="prog-name">${prog.name} ${researchBadge}</span>
                 <span class="prog-rating ${ratingClass(prog.rating)}">${prog.rating}</span>
             </div>
             <div class="prog-meta">
                 תקציב: ₪${Math.round(prog.budget).toLocaleString()} &nbsp;|&nbsp; ${prog.institution || ''}
             </div>
-            ${detailHTML}
+            <div class="prog-detail" id="prog-${prog.id}">
+                ${detailParts.join('')}
+            </div>
         </div>`;
     }
 
