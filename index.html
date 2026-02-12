@@ -11,6 +11,8 @@
             background: #f5f5f8;
             color: #222;
             direction: rtl;
+            line-height: 1.5;
+            overflow-wrap: break-word;
         }
 
         /* ── Top Navigation ── */
@@ -246,18 +248,38 @@
         .stat-value { font-size: 1.5em; font-weight: 700; color: #2a5a8a; }
         .stat-label { font-size: 0.75em; color: #888; margin-top: 2px; }
 
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
         @media (max-width: 768px) {
             .main-content { padding: 10px; }
-            th, td { padding: 6px 4px; font-size: 0.8em; }
+            th, td { padding: 8px 4px; font-size: 0.8em; }
             h1 { font-size: 1.3em; }
             .detail-grid { grid-template-columns: 1fr; }
             .nav-inner { flex-direction: column; padding: 8px; }
             .nav-tabs { flex-wrap: wrap; justify-content: center; }
-            .nav-tab { padding: 8px 12px; font-size: 0.8em; }
+            .nav-tab { padding: 8px 12px; font-size: 0.8em; min-height: 40px; display: flex; align-items: center; }
             .clusters-grid { grid-template-columns: 1fr; }
             .stats-bar { gap: 10px; }
             .stat-item { min-width: 80px; padding: 8px 12px; }
             .stat-value { font-size: 1.2em; }
+            /* Hide low-priority columns on tablet */
+            th:nth-child(5), td:nth-child(5),
+            th:nth-child(8), td:nth-child(8),
+            th:nth-child(9), td:nth-child(9) { display: none; }
+            .detail-cell { padding: 12px; }
+            .detail-section { padding: 10px; }
+            .report-link { padding: 10px 16px; }
+            .links a { display: inline-block; padding: 10px 14px; }
+            .prog-header { flex-wrap: wrap; gap: 4px; }
+            .prog-name { word-break: break-word; }
+        }
+
+        @media (max-width: 480px) {
+            .nav-tab { padding: 6px 8px; font-size: 0.75em; }
+            .nav-title { font-size: 0.9em; }
+            th, td { padding: 6px 3px; font-size: 0.75em; }
+            /* Also hide red_flag column on small phones */
+            th:nth-child(7), td:nth-child(7) { display: none; }
         }
     </style>
 </head>
@@ -306,6 +328,7 @@
             <span><span class="dot" style="background:#44cc44"></span> &lt;15 נמוך</span>
         </div>
 
+        <div class="table-wrapper">
         <table id="main-table">
             <thead>
                 <tr>
@@ -313,7 +336,7 @@
                     <th data-col="city" data-type="str">עיר <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="combined_score" data-type="num">ציון משולב <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="exposure_score" data-type="num">חשיפה חינוכית <span class="sort-arrow">&#9660;</span></th>
-                    <th data-col="subversive_ratio" data-type="num">% תקציב חתרני <span class="sort-arrow">&#9660;</span></th>
+                    <th data-col="subversive_ratio" data-type="num">% תקציב מסומן <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="pole_b" data-type="num">ציר ב' <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="red_flag" data-type="num">דגלים אדומים <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="pole_a" data-type="num">ציר א' (זהות) <span class="sort-arrow">&#9660;</span></th>
@@ -322,6 +345,7 @@
             </thead>
             <tbody id="table-body"></tbody>
         </table>
+        </div>
     </div>
 
     <!-- ═══ TAB: EDUCATION ═══ -->
