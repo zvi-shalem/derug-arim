@@ -418,7 +418,7 @@
     <!-- ═══ TAB: EDUCATION ═══ -->
     <div id="tab-education" class="tab-content">
         <h1>תוכניות חינוך — ניתוח גפ"ן</h1>
-        <p class="subtitle">6,064 תוכניות חינוך ב-20 ערים | מיון לפי רמת חשיפה חינוכית</p>
+        <p class="subtitle">תוכניות חינוך מסומנות ב-20 ערים | מיון לפי רמת חשיפה חינוכית</p>
 
         <div class="stats-bar" id="edu-stats"></div>
 
@@ -483,7 +483,7 @@
 
     <footer>
         פרויקט אלכסון — דירוג ערים | עדכון אחרון: פברואר 2026<br>
-        מקורות: פרוטוקולים עירוניים (15 ערים) + תוכניות גפ"ן (6,064 תוכניות, 20 ערים) + 7 דוחות מחקר מעמיק
+        מקורות: פרוטוקולים עירוניים (15 ערים) + תוכניות גפ"ן (20 ערים) + 7 דוחות מחקר מעמיק
     </footer>
 
     </div><!-- .main-content -->
@@ -804,21 +804,13 @@
 
     // ── Education tab ──
     function renderEducation() {
-        // Stats
+        // Collect and dedup programs first, then compute stats
         const allProgs = [];
-        let totalBudget = 0;
         for (const [city, progs] of Object.entries(DATA.worst_programs || {})) {
             for (const p of progs) {
                 allProgs.push({...p, city});
-                totalBudget += p.budget || 0;
             }
         }
-
-        document.getElementById('edu-stats').innerHTML = `
-            <div class="stat-item"><div class="stat-value">${Object.keys(DATA.worst_programs || {}).length}</div><div class="stat-label">ערים</div></div>
-            <div class="stat-item"><div class="stat-value">${allProgs.length}</div><div class="stat-label">תוכניות בעייתיות</div></div>
-            <div class="stat-item"><div class="stat-value">\u20AA${Math.round(totalBudget/1000000)} מיליון</div><div class="stat-label">תקציב כולל</div></div>
-        `;
 
         // Sort by rating desc, then budget desc
         allProgs.sort((a, b) => (b.rating - a.rating) || (b.budget - a.budget));
@@ -830,6 +822,20 @@
             seen.add(p.id);
             return true;
         });
+
+        // Compute budget from unique programs only
+        let totalBudget = 0;
+        for (const p of unique) totalBudget += p.budget || 0;
+
+        const cityCount = Object.keys(DATA.worst_programs || {}).length;
+        const highRisk = unique.filter(p => p.rating >= 4).length;
+
+        document.getElementById('edu-stats').innerHTML = `
+            <div class="stat-item"><div class="stat-value">${cityCount}</div><div class="stat-label">ערים</div></div>
+            <div class="stat-item"><div class="stat-value">${unique.length}</div><div class="stat-label">תוכניות ייחודיות</div></div>
+            <div class="stat-item"><div class="stat-value">${highRisk}</div><div class="stat-label">סיכון גבוה (4-5)</div></div>
+            <div class="stat-item"><div class="stat-value">\u20AA${(totalBudget/1000000).toFixed(1)} מיליון</div><div class="stat-label">תקציב כולל</div></div>
+        `;
 
         const container = document.getElementById('edu-programs-list');
         container.innerHTML = `<div style="max-width:900px;margin:0 auto">
@@ -853,9 +859,17 @@
     function renderProtocols() {
         const proto = DATA.protocol_details || {};
         const cities = Object.keys(proto);
+        const allEntries = getAllEntries();
+
+        // Compute aggregate stats
+        const protoEntries = allEntries.filter(e => e.pole_b != null);
+        const avgPoleB = protoEntries.length > 0 ? (protoEntries.reduce((s, e) => s + (e.pole_b || 0), 0) / protoEntries.length).toFixed(2) : '—';
+        const redFlagCities = protoEntries.filter(e => e.red_flag > 0).length;
 
         document.getElementById('proto-stats').innerHTML = `
             <div class="stat-item"><div class="stat-value">${cities.length}</div><div class="stat-label">ערים עם פרוטוקולים</div></div>
+            <div class="stat-item"><div class="stat-value">${avgPoleB}</div><div class="stat-label">ממוצע ציר ב'</div></div>
+            <div class="stat-item"><div class="stat-value">${redFlagCities}</div><div class="stat-label">ערים עם דגלים אדומים</div></div>
         `;
 
         // Find city name for each key
@@ -950,13 +964,19 @@
     // ── Hero stats ──
     function renderHeroStats() {
         const all = getAllEntries();
-        const ranked = all.filter(e => e._group === 'ranked');
         const totalCities = new Set(all.map(e => e.city)).size;
 
+        // Deduplicated program count and budget
+        const seenIds = new Set();
         let totalProgs = 0, totalBudget = 0;
         for (const progs of Object.values(DATA.worst_programs || {})) {
-            totalProgs += progs.length;
-            for (const p of progs) totalBudget += p.budget || 0;
+            for (const p of progs) {
+                if (!seenIds.has(p.id)) {
+                    seenIds.add(p.id);
+                    totalProgs++;
+                    totalBudget += p.budget || 0;
+                }
+            }
         }
         const protoCities = Object.keys(DATA.protocol_details || {}).length;
         const clusterCount = typeof RESEARCH !== 'undefined' ? Object.keys(RESEARCH.clusters).length : 0;
