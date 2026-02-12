@@ -90,7 +90,9 @@
         .rank { font-size: 1.2em; color: #2a5a8a; }
         .score { font-size: 1.1em; }
         .dim { color: #999; font-size: 0.85em; }
-        .partial td { opacity: 0.5; }
+        .partial td { color: #888; }
+        .partial td::after { content: ''; }
+        .partial .city::after { content: ' (חלקי)'; font-size: 0.75em; color: #aaa; font-weight: normal; }
 
         .legend { display: flex; justify-content: center; gap: 20px; margin: 10px 0 25px; font-size: 0.85em; }
         .legend span { display: flex; align-items: center; gap: 5px; }
@@ -265,11 +267,11 @@
         <div class="nav-inner">
             <span class="nav-title">דירוג ערים</span>
             <div class="nav-tabs">
-                <div class="nav-tab active" onclick="switchTab('ranking')">דירוג משולב</div>
-                <div class="nav-tab" onclick="switchTab('education')">תוכניות חינוך</div>
-                <div class="nav-tab" onclick="switchTab('protocols')">פרוטוקולים</div>
-                <div class="nav-tab" onclick="switchTab('redflags')">דגלים אדומים</div>
-                <div class="nav-tab" onclick="switchTab('research')">מחקר מעמיק</div>
+                <div class="nav-tab active" onclick="switchTab('ranking',this)">דירוג משולב</div>
+                <div class="nav-tab" onclick="switchTab('education',this)">תוכניות חינוך</div>
+                <div class="nav-tab" onclick="switchTab('protocols',this)">פרוטוקולים</div>
+                <div class="nav-tab" onclick="switchTab('redflags',this)">דגלים אדומים</div>
+                <div class="nav-tab" onclick="switchTab('research',this)">מחקר מעמיק</div>
             </div>
         </div>
     </nav>
@@ -287,20 +289,20 @@
         </div>
 
         <div class="method-box">
-            <h3>מתודולוגיה</h3>
+            <h3>שיטת החישוב</h3>
             <ul>
                 <li><strong>ציון משולב</strong> = שקלול של שלושה מקורות מידע:</li>
                 <li>• חשיפה חינוכית (תוכניות גפ"ן) <span class="weight">50%</span></li>
-                <li>• אותות פרוגרסיביים בפרוטוקולים (Pole B) <span class="weight">30%</span></li>
+                <li>• אותות פרוגרסיביים בפרוטוקולים (ציר ב') <span class="weight">30%</span></li>
                 <li>• דגלים אדומים — שיתוף UNESCO, יועצים חיצוניים <span class="weight">20%</span></li>
-                <li class="dim" style="margin-top:8px">Pole A (זהות יהודית/ציונית) מוצג לייחוס אך לא נכלל בציון המשולב</li>
+                <li class="dim" style="margin-top:8px">ציר א' (זהות יהודית/ציונית) מוצג לעיון בלבד ואינו נכלל בציון המשולב</li>
             </ul>
         </div>
 
         <div class="legend">
             <span><span class="dot" style="background:#ff4444"></span> 50+ קריטי</span>
             <span><span class="dot" style="background:#ff8800"></span> 30-49 גבוה</span>
-            <span><span class="dot" style="background:#ffcc00"></span> 15-29 בינוני</span>
+            <span><span class="dot" style="background:#cc9900"></span> 15-29 בינוני</span>
             <span><span class="dot" style="background:#44cc44"></span> &lt;15 נמוך</span>
         </div>
 
@@ -312,9 +314,9 @@
                     <th data-col="combined_score" data-type="num">ציון משולב <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="exposure_score" data-type="num">חשיפה חינוכית <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="subversive_ratio" data-type="num">% תקציב חתרני <span class="sort-arrow">&#9660;</span></th>
-                    <th data-col="pole_b" data-type="num">Pole B <span class="sort-arrow">&#9660;</span></th>
+                    <th data-col="pole_b" data-type="num">ציר ב' <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="red_flag" data-type="num">דגלים אדומים <span class="sort-arrow">&#9660;</span></th>
-                    <th data-col="pole_a" data-type="num">Pole A (זהות) <span class="sort-arrow">&#9660;</span></th>
+                    <th data-col="pole_a" data-type="num">ציר א' (זהות) <span class="sort-arrow">&#9660;</span></th>
                     <th data-col="protocol_coverage" data-type="str">כיסוי <span class="sort-arrow">&#9660;</span></th>
                 </tr>
             </thead>
@@ -376,15 +378,15 @@
 
     </div><!-- .main-content -->
 
-    <script src="data.js?v=6"></script>
-    <script src="research_data.js?v=6"></script>
+    <script src="data.js?v=7"></script>
+    <script src="research_data.js?v=7"></script>
     <script>
     // ── Tab switching ──
-    function switchTab(tab) {
+    function switchTab(tab, el) {
         document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         document.getElementById('tab-' + tab).classList.add('active');
-        event.target.classList.add('active');
+        if (el) el.classList.add('active');
 
         // Lazy-render tab content
         if (tab === 'education' && !document.getElementById('edu-programs-list').innerHTML) renderEducation();
@@ -405,8 +407,8 @@
     function scoreColor(score) {
         if (score >= 50) return '#ff4444';
         if (score >= 30) return '#ff8800';
-        if (score >= 15) return '#ffcc00';
-        return '#44cc44';
+        if (score >= 15) return '#b89900';
+        return '#44aa44';
     }
 
     function ratingClass(r) {
@@ -481,7 +483,9 @@
         </div>`;
     }
 
+    let _cardIdx = 0;
     function buildProgramCard(prog) {
+        const uid = _cardIdx++;
         const info = DATA.program_info[prog.id] || {};
         const summary = info.summary || '';
         const rDesc = info.research_desc || prog.research_desc || '';
@@ -506,7 +510,7 @@
         const researchBadge = hasResearch ? '<span class="research-badge">מחקר</span>' : '';
         const clusterBadge = cluster ? `<span class="cluster-badge">${cluster.name_he}</span>` : '';
 
-        return `<div class="program-card" onclick="toggleProg('${prog.id}')">
+        return `<div class="program-card" onclick="toggleProg('pc-${uid}')">
             <div class="prog-header">
                 <span class="prog-name">${prog.name} ${clusterBadge} ${researchBadge}</span>
                 <span class="prog-rating ${ratingClass(prog.rating)}">${prog.rating}</span>
@@ -514,7 +518,7 @@
             <div class="prog-meta">
                 תקציב: \u20AA${Math.round(prog.budget).toLocaleString()} &nbsp;|&nbsp; ${prog.institution || ''}
             </div>
-            <div class="prog-detail" id="prog-${prog.id}">
+            <div class="prog-detail" id="pc-${uid}">
                 ${detailParts.join('')}
             </div>
         </div>`;
@@ -529,12 +533,12 @@
         if (proto) {
             leftPanel = `
                 <div class="detail-section">
-                    <h4>Pole A \u2014 זהות יהודית/ציונית (${entry.pole_a || '\u2014'})</h4>
+                    <h4>ציר א' \u2014 זהות יהודית/ציונית (${entry.pole_a || '\u2014'})</h4>
                     ${buildPoleBar('ציון', entry.pole_a || 0, 10, '#4488cc')}
                     <ul class="kw-list">${buildKeywordPills(proto.pole_a_details)}</ul>
                 </div>
                 <div class="detail-section">
-                    <h4>Pole B \u2014 אותות פרוגרסיביים (${entry.pole_b || '\u2014'})</h4>
+                    <h4>ציר ב' \u2014 אותות פרוגרסיביים (${entry.pole_b || '\u2014'})</h4>
                     ${buildPoleBar('ציון', entry.pole_b || 0, 3, '#ff8800')}
                     <ul class="kw-list">${buildKeywordPills(proto.pole_b_details)}</ul>
                 </div>
@@ -578,7 +582,7 @@
     }
 
     function toggleProg(id) {
-        const el = document.getElementById(`prog-${id}`);
+        const el = document.getElementById(id);
         if (el) {
             el.classList.toggle('visible');
             el.closest('.program-card').classList.toggle('expanded');
@@ -702,7 +706,7 @@
         document.getElementById('edu-stats').innerHTML = `
             <div class="stat-item"><div class="stat-value">${Object.keys(DATA.worst_programs || {}).length}</div><div class="stat-label">ערים</div></div>
             <div class="stat-item"><div class="stat-value">${allProgs.length}</div><div class="stat-label">תוכניות בעייתיות</div></div>
-            <div class="stat-item"><div class="stat-value">\u20AA${Math.round(totalBudget/1000000)}M</div><div class="stat-label">תקציב כולל</div></div>
+            <div class="stat-item"><div class="stat-value">\u20AA${Math.round(totalBudget/1000000)} מיליון</div><div class="stat-label">תקציב כולל</div></div>
         `;
 
         // Sort by rating desc, then budget desc
@@ -759,12 +763,12 @@
                 <h4>${cityName}</h4>
                 <div class="detail-grid" style="margin-top:10px">
                     <div>
-                        <strong>Pole A \u2014 זהות יהודית/ציונית (${entry.pole_a || '\u2014'})</strong>
+                        <strong>ציר א' \u2014 זהות יהודית/ציונית (${entry.pole_a || '\u2014'})</strong>
                         ${buildPoleBar('ציון', entry.pole_a || 0, 10, '#4488cc')}
                         <ul class="kw-list">${buildKeywordPills(details.pole_a_details)}</ul>
                     </div>
                     <div>
-                        <strong>Pole B \u2014 אותות פרוגרסיביים (${entry.pole_b || '\u2014'})</strong>
+                        <strong>ציר ב' \u2014 אותות פרוגרסיביים (${entry.pole_b || '\u2014'})</strong>
                         ${buildPoleBar('ציון', entry.pole_b || 0, 3, '#ff8800')}
                         <ul class="kw-list">${buildKeywordPills(details.pole_b_details)}</ul>
                     </div>
