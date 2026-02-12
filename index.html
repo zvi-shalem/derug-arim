@@ -34,7 +34,11 @@
         th {
             background: #2a5a8a; color: #fff; padding: 12px 8px;
             text-align: center; font-weight: 600; border-bottom: 2px solid #1a4a7a; font-size: 0.85em;
+            cursor: pointer; user-select: none; position: relative;
         }
+        th:hover { background: #345f8a; }
+        th .sort-arrow { margin-right: 4px; font-size: 0.7em; opacity: 0.5; }
+        th.sorted .sort-arrow { opacity: 1; }
         td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #e0e0e0; }
         .city-row { cursor: pointer; transition: background 0.15s; background: #fff; }
         .city-row:hover { background: #e8f0f8; }
@@ -158,15 +162,15 @@
     <table id="main-table">
         <thead>
             <tr>
-                <th>#</th>
-                <th>עיר</th>
-                <th>ציון משולב</th>
-                <th>חשיפה חינוכית</th>
-                <th>% תקציב חתרני</th>
-                <th>Pole B</th>
-                <th>דגלים אדומים</th>
-                <th>Pole A (זהות)</th>
-                <th>כיסוי</th>
+                <th data-col="rank" data-type="num"># <span class="sort-arrow">▼</span></th>
+                <th data-col="city" data-type="str">עיר <span class="sort-arrow">▼</span></th>
+                <th data-col="combined_score" data-type="num">ציון משולב <span class="sort-arrow">▼</span></th>
+                <th data-col="exposure_score" data-type="num">חשיפה חינוכית <span class="sort-arrow">▼</span></th>
+                <th data-col="subversive_ratio" data-type="num">% תקציב חתרני <span class="sort-arrow">▼</span></th>
+                <th data-col="pole_b" data-type="num">Pole B <span class="sort-arrow">▼</span></th>
+                <th data-col="red_flag" data-type="num">דגלים אדומים <span class="sort-arrow">▼</span></th>
+                <th data-col="pole_a" data-type="num">Pole A (זהות) <span class="sort-arrow">▼</span></th>
+                <th data-col="protocol_coverage" data-type="str">כיסוי <span class="sort-arrow">▼</span></th>
             </tr>
         </thead>
         <tbody id="table-body"></tbody>
@@ -183,7 +187,7 @@
         מקורות: ניתוח פרוטוקולים עירוניים (15 ערים) + ניתוח תוכניות גפ"ן (6,064 תוכניות, 20 ערים)
     </footer>
 
-    <script src="data.js?v=4"></script>
+    <script src="data.js?v=5"></script>
     <script>
     // City name -> protocol key mapping
     const CITY_KEY_MAP = {
@@ -333,20 +337,86 @@
         }
     }
 
+    // ── Sorting ──
+    let sortCol = 'combined_score';
+    let sortDir = -1; // -1 = descending, 1 = ascending
+
+    function getAllEntries() {
+        const ranked = (DATA.rankings || []).map(e => ({...e, _group: 'ranked'}));
+        const partials = [
+            ...(DATA.protocols_only || []).map(e => ({...e, _group: 'partial'})),
+            ...(DATA.education_only || []).map(e => ({...e, _group: 'partial'})),
+        ];
+        return [...ranked, ...partials];
+    }
+
+    function sortEntries(entries) {
+        const th = document.querySelector(`th[data-col="${sortCol}"]`);
+        const type = th ? th.dataset.type : 'num';
+
+        return entries.slice().sort((a, b) => {
+            let va = a[sortCol];
+            let vb = b[sortCol];
+
+            // Nulls/undefined always go to bottom
+            if (va == null && vb == null) return 0;
+            if (va == null) return 1;
+            if (vb == null) return -1;
+
+            if (type === 'num') {
+                va = parseFloat(va) || 0;
+                vb = parseFloat(vb) || 0;
+                return (va - vb) * sortDir;
+            } else {
+                return String(va).localeCompare(String(vb), 'he') * sortDir;
+            }
+        });
+    }
+
+    function updateSortUI() {
+        document.querySelectorAll('th[data-col]').forEach(th => {
+            const arrow = th.querySelector('.sort-arrow');
+            if (th.dataset.col === sortCol) {
+                th.classList.add('sorted');
+                arrow.textContent = sortDir === -1 ? '▼' : '▲';
+            } else {
+                th.classList.remove('sorted');
+                arrow.textContent = '▼';
+            }
+        });
+    }
+
+    document.querySelector('thead').addEventListener('click', function(e) {
+        const th = e.target.closest('th[data-col]');
+        if (!th) return;
+        const col = th.dataset.col;
+        if (sortCol === col) {
+            sortDir *= -1; // toggle direction
+        } else {
+            sortCol = col;
+            sortDir = col === 'city' ? 1 : -1; // text ascending, numbers descending
+        }
+        updateSortUI();
+        render();
+    });
+
     // Render table
     function render() {
         const tbody = document.getElementById('table-body');
+        const all = sortEntries(getAllEntries());
         let html = '';
 
-        // Ranked cities (both sources)
-        DATA.rankings.forEach((e, i) => {
+        all.forEach((e, i) => {
+            const isPartial = e._group === 'partial';
             const color = e.combined_score != null ? scoreColor(e.combined_score) : '#888';
-            html += `<tr class="city-row" id="city-${i}" onclick="toggleCity(${i})">
-                <td class="rank">${e.rank || '—'}</td>
-                <td class="city">${e.city} ▾</td>
+            const src = isPartial ? (e.data_sources === 'protocols_only' ? 'פרוטוקולים' : 'חינוך') : '';
+
+            html += `<tr class="city-row ${isPartial ? 'partial' : ''}" id="city-${i}" onclick="toggleCity(${i})">
+                <td class="rank">${isPartial ? '—' : (e.rank || i+1)}</td>
+                <td class="city">${e.city} ▾ ${isPartial ? '<span class="dim">(' + src + ')</span>' : ''}</td>
                 <td class="score" style="color:${color};font-weight:bold">${e.combined_score ?? '—'}</td>
-                <td>${e.exposure_score ?? '—'}%</td>
-                <td>${e.subversive_ratio ?? '—'}%</td>
+                <td>${e.exposure_score != null ? e.exposure_score + '%' : '—'}</td>
+                <td>${e.subversive_ratio != null ? e.subversive_ratio + '%' : '—'}</td>
                 <td>${e.pole_b ?? '—'}</td>
                 <td>${e.red_flag ?? '—'}</td>
                 <td>${e.pole_a ?? '—'}</td>
@@ -357,35 +427,11 @@
             </tr>`;
         });
 
-        // Section divider
-        const partials = [...(DATA.protocols_only || []), ...(DATA.education_only || [])];
-        if (partials.length > 0) {
-            html += `<tr><td colspan="9" class="section-title">ערים עם מקור נתונים חלקי</td></tr>`;
-            const offset = DATA.rankings.length;
-            partials.forEach((e, i) => {
-                const idx = offset + i;
-                const src = e.data_sources === 'protocols_only' ? 'פרוטוקולים בלבד' : 'חינוך בלבד';
-                html += `<tr class="city-row partial" id="city-${idx}" onclick="toggleCity(${idx})">
-                    <td>—</td>
-                    <td class="city">${e.city} ▾</td>
-                    <td class="dim">${src}</td>
-                    <td>${e.exposure_score ? e.exposure_score + '%' : '—'}</td>
-                    <td>${e.subversive_ratio ? e.subversive_ratio + '%' : '—'}</td>
-                    <td>${e.pole_b ?? '—'}</td>
-                    <td>${e.red_flag ?? '—'}</td>
-                    <td>${e.pole_a ?? '—'}</td>
-                    <td class="dim">${e.protocol_coverage || '—'}</td>
-                </tr>
-                <tr class="detail-row" id="detail-${idx}">
-                    <td colspan="9" class="detail-cell">${buildDetailPanel(e)}</td>
-                </tr>`;
-            });
-        }
-
         tbody.innerHTML = html;
     }
 
     render();
+    updateSortUI();
     </script>
 </body>
 </html>
