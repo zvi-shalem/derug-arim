@@ -1,0 +1,103 @@
+# OS / Editor
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+.npm
+*.tgz
+.yarn-integrity
+
+# Logs
+*.log
+logs/
+debug_log/
+debug_log.txt
+
+# Databases (binary, churns constantly)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Voice / media uploads
+voice_files/
+*.ogg
+*.opus
+photos/
+
+# Helper task queues / runtime state
+helper_tasks/
+helper_queue/
+tg_cmd/
+session_locks/
+*.flag
+*.pid
+*.lock
+
+# Backups
+*.bak
+*.bak_*
+*.backup
+backups/
+*.bak.*
+*~
+
+# Build / dist
+dist/
+build/
+.cache/
+
+# Secrets / tokens
+.env
+.env.*
+credentials*.json
+*.token
+secrets/
+keys/
+openai_key.txt
+service_account*.json
+
+# QA artifacts
+qa_screenshots/
+screenshots/
+*.har
+
+# Generated / large
+__downloads__/
+downloads/
+tmp/
+temp/
+
+# Local-only notes
+dev-notes.md
+todo.txt
+local-*
+*.local
+
+# Transient runtime state (changes every poll — would flood hourly commits)
+*.heartbeat
+events.jsonl
+tg_events_*.jsonl
+tg_relay_state_*.json
+tg_wait_result_*.json
